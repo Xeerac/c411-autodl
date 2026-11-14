@@ -18,6 +18,7 @@ from .alertes import maybe_alerts
 from .hitrun import maybe_alert as maybe_hitrun
 from .inactifs import maybe_inactive, retire_inactive
 from .profil import maybe_recap
+from .recaps import maybe_recaps
 from .releves import maybe_releve
 from .moteur import _safe, cleanup, maybe_cleanup, maybe_crossseed, maybe_report, recategorize, run_once, watchdog
 
@@ -160,6 +161,7 @@ class Engine:
         maybe_report(self.args, self.cfg, self.ctx)
         _safe(maybe_releve, self.args, self.cfg, self.ctx)  # relevé quotidien (ratio, envoyé, reçu)
         _safe(maybe_recap, self.args, self.cfg, self.ctx)  # récap quotidien du profil c411
+        _safe(maybe_recaps, self.args, self.cfg, self.ctx)  # récaps de la semaine (lundi) et du mois (1er)
         if time.monotonic() - self._last_beat >= 3600:  # signe de vie toutes les heures
             ratio = self.ctx.get("last_ratio")
             log.info("Toujours actif : %d torrents ajoutés depuis le démarrage%s", self.total_added,

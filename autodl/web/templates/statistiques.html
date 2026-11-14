@@ -1,0 +1,54 @@
+{% extends "_app_layout.html" %}
+{% from "_icones.html" import icon with context %}
+{% block title %}Statistiques · c411-autodl{% endblock %}
+{% block nav_releves %}active{% endblock %}
+{% block content %}
+<nav class="subtabs" aria-label="Suivi"><a href="/releves">Relevés quotidiens</a><a href="/statistiques" class="active">Statistiques</a></nav>
+
+<section class="panel" aria-labelledby="titre-stats">
+  <header class="panel-head">
+    <div>
+      <h1 id="titre-stats">Statistiques</h1>
+      <p class="muted small">Sur toute la durée : ce que tes torrents ont rapporté, mois par mois et catégorie par catégorie.</p>
+    </div>
+    <span class="updated" id="stats-maj"></span>
+  </header>
+  <dl class="facts" id="stats-totaux">
+    <div class="fact"><dt>Envoyé par tes torrents</dt><dd><span class="fact-value" id="t-envoye">–</span><span class="fact-sub fact-line" id="t-envoye-sub"></span></dd></div>
+    <div class="fact"><dt>Rendement global</dt><dd><span class="fact-value" id="t-rendement">–</span><span class="fact-sub fact-line">envoyé ÷ taille</span></dd></div>
+    <div class="fact"><dt>Torrents ajoutés</dt><dd><span class="fact-value" id="t-ajoutes">–</span><span class="fact-sub fact-line" id="t-ajoutes-sub"></span></dd></div>
+  </dl>
+</section>
+
+<div class="releves-grid">
+  <section class="panel" aria-labelledby="titre-mois">
+    <header class="panel-head"><h2 id="titre-mois">Envoyé par mois</h2></header>
+    <div class="chart" id="chart-mois" role="img" aria-label="Envoyé chaque mois"><div class="skeleton-stack"><span class="skeleton w-100"></span></div></div>
+  </section>
+  <section class="panel" aria-labelledby="titre-ajouts-mois">
+    <header class="panel-head"><h2 id="titre-ajouts-mois">Ajouts par mois</h2></header>
+    <div class="table-wrap"><table class="table" id="table-ajouts-mois"><thead></thead><tbody></tbody></table></div>
+  </section>
+</div>
+
+<section class="panel" aria-labelledby="titre-cats">
+  <header class="panel-head"><h2 id="titre-cats">Rentabilité de chaque catégorie</h2><span class="updated">depuis son premier ajout</span></header>
+  <div class="table-wrap">
+    <table class="table" id="table-cats">
+      <thead><tr><th scope="col">Catégorie</th><th scope="col" class="num">Torrents</th><th scope="col" class="num">Taille</th><th scope="col" class="num">Envoyé</th><th scope="col" class="num">Par torrent</th><th scope="col" class="num">Rendement</th><th scope="col" class="num">Rien envoyé</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="titre-top">
+  <header class="panel-head"><h2 id="titre-top">Les 20 torrents qui ont le plus envoyé</h2></header>
+  <div class="table-wrap">
+    <table class="table" id="table-top">
+      <thead><tr><th scope="col">#</th><th scope="col">Torrent</th><th scope="col">Type</th><th scope="col" class="num">Taille</th><th scope="col" class="num">Envoyé</th><th scope="col" class="num">Rendement</th><th scope="col" class="num">Depuis</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='statistiques.js') }}?v={{ version }}" defer></script>{% endblock %}

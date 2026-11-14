@@ -832,3 +832,10 @@ body.auth {
   .drawer-facts { grid-template-columns: 1fr; }
   .filters-alertes { grid-template-columns: 1fr; }
 }
+
+/* ---------------------------------------------------------------- sous-onglets (Suivi : relevés, statistiques) */
+.subtabs { display: inline-flex; gap: .25rem; padding: .25rem; border-radius: 999px; background: var(--surface);
+           border: 1px solid var(--line-2); justify-self: start; }
+.subtabs a { padding: .4rem .9rem; border-radius: 999px; font-size: var(--fs-sm); color: var(--text-3); text-decoration: none; }
+.subtabs a:hover { color: var(--text); }
+.subtabs a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }

@@ -240,6 +240,10 @@ SETTINGS: tuple[Setting, ...] = (
     # --- Bilan
     Setting("BILAN_QUOTIDIEN", "bilan", "bool", False, "bilan", "Bilan quotidien"),
     Setting("BILAN_HEURE", "bilan_heure", "int", 8, "bilan", "Heure du bilan", minimum=0),
+    Setting("RECAP_HEBDO", "recap_hebdo", "bool", False, "bilan", "Récap de la semaine (le lundi)",
+            "Ratio, envoyé et reçu de la semaine, ajouts par type, catégorie et torrents qui ont le plus envoyé."),
+    Setting("RECAP_MENSUEL", "recap_mensuel", "bool", False, "bilan", "Récap du mois (le 1er)",
+            "Le même récap, sur le mois écoulé."),
     Setting("RECAP_PROFIL", "profil_recap", "bool", False, "bilan", "Récap quotidien du profil c411",
             "À la même heure : niveau et XP, classe, quêtes et voies, Zen, ratio officiel et mesuré, équipe. "
             "Nécessite la clé API Profil. Avec le bot Discord, il a son propre salon (Profil)."),
@@ -280,6 +284,8 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("DISCORD_SALON_PROFIL", "bot_channel_profil", "discord_channel", "", "discord", "Profil",
             section="salons"),
     Setting("DISCORD_SALON_FAVORIS", "bot_channel_favori", "discord_channel", "", "discord", "Favoris",
+            section="salons"),
+    Setting("DISCORD_SALON_RECAPS", "bot_channel_recap", "discord_channel", "", "discord", "Récaps semaine et mois",
             section="salons"),
 
     # --- Alertes

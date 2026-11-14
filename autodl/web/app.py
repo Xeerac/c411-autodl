@@ -734,6 +734,29 @@ def create_app(engine, auth: Auth, store, config_errors: list[str] | None = None
         cfg = eng.cfg if eng is not None else {}
         return {"releves": rows, "heure": cfg.get("bilan_heure", 8), "profil": bool(cfg.get("profile_key"))}
 
+    @app.get("/statistiques", response_class=HTMLResponse)
+    def statistiques_page(request: Request):
+        session = current(request)
+        if not session:
+            return redirect("/connexion")
+        return templates.TemplateResponse(request, "statistiques.html", page_context(request, session))
+
+    @app.get("/api/statistiques")
+    async def api_statistiques(request: Request):
+        if not current(request):
+            return JSONResponse({"erreur": "non connecté"}, status_code=401)
+        eng = state["engine"]
+        if eng is None:
+            return JSONResponse({"erreur": "moteur arrêté : configuration incomplète"}, status_code=409)
+        from starlette.concurrency import run_in_threadpool
+        from ..statistiques import compute
+
+        def build() -> dict:
+            dashboard.data(eng.cfg, eng.ctx["state"])  # lecture de qBittorrent (cache de 30 s)
+            releves = (eng.ctx.get("releves") or Releves()).items
+            return compute(releves, eng.ctx["state"], list(dashboard._torrents), eng.cfg["own_tag"])
+        return await run_in_threadpool(build)
+
     @app.get("/journal", response_class=HTMLResponse)
     def journal_page(request: Request):
         session = current(request)

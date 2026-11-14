@@ -41,6 +41,7 @@ KINDS = {
     "disque": "Espace disque", "tracker": "Tracker c411", "ssl": "Certificat SSL", "hitrun": "Hit & Run",
     "profil": "Récap du profil",
     "favori": "Favoris ajoutés",
+    "recap": "Récaps de la semaine et du mois",
 }
 
 
