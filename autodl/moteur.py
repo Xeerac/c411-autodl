@@ -11,6 +11,7 @@ from .c411 import C411, freeleech_sources
 from .commun import USER_AGENT, _duration, _human, infohash_of, log
 from .contenu import content_type, guess_type, qbit_category
 from .filtres import _ordered, _reject, _scan
+from .favoris import favorite_of, scan_favorites
 from .profils import Budget, effective
 
 
@@ -58,6 +59,7 @@ def run_once(args, cfg: dict, ctx: dict) -> int:
     if cfg["min_ratio"] > 0 or cfg["fl_mode"]:
         ratio, up, down, allowed = ctx["profile"].ratio()
         ctx["last_ratio"] = ratio
+        ctx["last_transfer"] = (up, down)  # pour la marge avant la pause (tableau de bord, /statut)
         sources = freeleech_sources(getattr(ctx["profile"], "last_profile", None)) if cfg["fl_mode"] else []
         freeleech = bool(sources)
         _freeleech_transition(args, cfg, ctx, sources)
@@ -98,7 +100,7 @@ def run_once(args, cfg: dict, ctx: dict) -> int:
     budget = Budget(tracking, persist=not args.dry_run) if tracking is not None else None
     budget_noted: set[str] = set()
 
-    for it in _ordered(_scan(c411, args, cfg), cfg):
+    for it in _candidates(c411, args, cfg):
         if added >= cfg["max_per_run"]:
             log.info("Maximum par passage atteint (%d)", cfg["max_per_run"])
             return _finish(added, skipped, total_bytes, args, ctx, added_items, up, down + counted_bytes)
@@ -108,6 +110,10 @@ def run_once(args, cfg: dict, ctx: dict) -> int:
             continue
         eff, profile = effective(cfg, it["category"])  # réglages propres à la catégorie, s'il y en a
         reason = _reject(it, eff)
+        fav = favorite_of(it["title"], cfg.get("favoris") or [])
+        if reason and fav and reason != "trop gros":
+            log.debug("favori « %s » : %s accepté malgré « %s »", fav, it["title"], reason)
+            reason = None  # un favori passe outre les filtres, sauf la taille maximum
         if not reason and profile:
             cap = cfg["profiles"][profile].get("max_per_run")
             if cap is not None and per_profile.get(profile, 0) >= cap:
@@ -184,10 +190,32 @@ def run_once(args, cfg: dict, ctx: dict) -> int:
         if profile:
             per_profile[profile] = per_profile.get(profile, 0) + 1
         added_items.append(it)
+        if fav and ctx.get("notifier"):
+            ctx["notifier"].send(f"⭐ **Favori ajouté** : {it['title']}\nCorrespond au favori « {fav} » · "
+                                 f"{_human(it['size'])} · {it['seeders']} seeders", kind="favori")
         log.info("+ %s (%s, %d complétés, %d seeders, %s leechers)", it["title"], _human(it["size"]),
                  it["completed"], it["seeders"], it["leechers"] if it["leechers"] >= 0 else "?")
 
     return _finish(added, skipped, total_bytes, args, ctx, added_items, up, down + counted_bytes)
+
+
+def _candidates(c411, args, cfg: dict):
+    """Torrents à examiner : les derniers de c411 (et la recherche des favoris), favoris en tête."""
+    def unique():
+        seen = set()
+        sources = [_scan(c411, args, cfg)]
+        if cfg.get("favoris") and cfg.get("fav_search", True):
+            sources.append(scan_favorites(c411, cfg))
+        for source in sources:
+            for it in source:
+                key = it["infohash"] or it["link"] or it["title"]
+                if key not in seen:
+                    seen.add(key)
+                    yield it
+    items = list(_ordered(unique(), cfg))
+    if cfg.get("favoris"):
+        items.sort(key=lambda it: favorite_of(it["title"], cfg["favoris"]) is None)  # tri stable
+    return items
 
 
 # Messages renvoyés par un tracker quand le torrent n'existe plus (c411 : « Torrent removed by its uploader »)

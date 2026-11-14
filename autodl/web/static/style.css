@@ -763,3 +763,18 @@ body.auth {
 .bot-status.is-ok { color: var(--accent); }
 .bot-status.is-ko { color: var(--danger); }
 .bot-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+/* ---------------------------------------------------------------- simulateur de filtres */
+.simulation { display: grid; gap: .8rem; margin-bottom: 1.4rem; padding: 1rem 1.1rem; border-radius: var(--r);
+              border: 1px solid var(--line-2); background: var(--surface-2); }
+.simulation-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.simulation-head strong { font-size: var(--fs-sm); }
+.simulation-head .muted { font-size: var(--fs-xs); }
+.simulation-total { font: 650 1.4rem/1 var(--font); color: var(--accent); font-variant-numeric: tabular-nums; }
+.sim-table td, .sim-table th { padding-top: .5rem; padding-bottom: .5rem; vertical-align: top; }
+.sim-reasons { display: flex; flex-wrap: wrap; gap: .3rem; }
+.sim-reason { font-size: var(--fs-xs); padding: .12rem .45rem; border-radius: 999px; background: var(--surface-3); color: var(--text-2); }
+.sim-examples { margin: .3rem 0 0; padding: 0; list-style: none; font-size: var(--fs-xs); color: var(--text-3); }
+.sim-examples li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32rem; }
+.sim-ok { color: var(--accent); font-weight: 650; }
+.sim-zero { color: var(--text-4); }

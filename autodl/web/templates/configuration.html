@@ -67,7 +67,11 @@
         {% for s in services %}
           <button class="btn" type="button" data-test="{{ s.id }}">{{ s.label }}</button>
         {% endfor %}
+        {% if groupe in ('c411', 'filtres', 'upload', 'qualite', 'favoris', 'categories') %}
+          <button class="btn" type="button" id="simuler" title="Sur les derniers torrents de c411, avec les valeurs saisies (même pas encore enregistrées)">Voir l'effet</button>
+        {% endif %}
       </div>
+      <section class="simulation" id="simulation" aria-live="polite" hidden></section>
       <div class="test-results" id="test-results" aria-live="polite"></div>
     </form>
 
@@ -91,4 +95,5 @@
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', path='config.js') }}?v={{ version }}" defer></script>
 {% if groupe == "domaine" %}<script src="{{ url_for('static', path='domaine.js') }}?v={{ version }}" defer></script>{% endif %}
-{% if groupe == "discord" %}<script src="{{ url_for('static', path='discord.js') }}?v={{ version }}" defer></script>{% endif %}{% endblock %}
+{% if groupe == "discord" %}<script src="{{ url_for('static', path='discord.js') }}?v={{ version }}" defer></script>{% endif %}
+<script src="{{ url_for('static', path='simulation.js') }}?v={{ version }}" defer></script>{% endblock %}

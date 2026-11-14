@@ -76,9 +76,18 @@ class Engine:
             freeleech=bool(self.ctx.get("freeleech")),
             min_ratio=self.cfg["min_ratio"],
             budget=self._budget(),
+            marge=self._margin(),
         )
         status["state"] = self._state_name(status)
         return status
+
+    def _margin(self) -> int | None:
+        """Ce qui peut encore être téléchargé (compté par c411) avant de passer sous MIN_RATIO, en octets."""
+        transfer = self.ctx.get("last_transfer")
+        if not transfer or not self.cfg.get("min_ratio"):
+            return None
+        up, down = transfer
+        return max(int(up / self.cfg["min_ratio"] - down), 0)
 
     def _budget(self) -> dict | None:
         """Budget de téléchargement du jour (si BUDGET_JOUR est réglé) : octets comptés et limite."""

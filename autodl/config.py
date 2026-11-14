@@ -78,6 +78,7 @@ GROUPS: dict[str, tuple[str, str]] = {
     "qualite": ("Qualité", "Écarter les formats, groupes ou titres dont tu ne veux pas."),
     "ratio": ("Ratio", "Protection de ton ratio c411."),
     "limites": ("Limites et rythme", "Fréquence des passages, quantités et marges de sécurité."),
+    "favoris": ("Favoris", "Auteurs, séries de BD ou de mangas à suivre en priorité."),
     "categories": ("Catégories et budget", "Des réglages propres à chaque catégorie, et une limite de "
                                            "téléchargement par jour pour protéger ton ratio."),
     "freeleech": ("Mode freeleech", "Recherche élargie quand un freeleech est actif sur ton compte."),
@@ -171,6 +172,14 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("RATTRAPAGE_MOTS", "queries", "list",
             ["epub", "pdf", "cbz", "cbr", "mobi", "azw3", "mp3", "m4b", "FR", "FRENCH", "MULTI", "NOTAG",
              "Tome", "T01"], "limites", "Mots-clés du rattrapage", advanced=True),
+
+    # --- Favoris
+    Setting("FAVORIS", "favoris", "list", [], "favoris", "Favoris",
+            "Séparés par des virgules, par exemple « one piece, asterix, junji ito ». Un torrent dont le titre "
+            "les contient passe en premier, même s'il ne remplit pas les filtres habituels (sauf la taille "
+            "maximum). Majuscules, accents et ponctuation ne comptent pas."),
+    Setting("FAVORIS_RECHERCHE", "fav_search", "bool", True, "favoris", "Chercher chaque favori sur c411",
+            "À chaque passage, une recherche par favori (15 au plus), en plus des derniers torrents."),
 
     # --- Catégories et budget
     Setting("PROFILS_CATEGORIES", "profiles", "profiles", {}, "categories", "Réglages par catégorie",
@@ -269,6 +278,8 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("DISCORD_SALON_HIT_AND_RUN", "bot_channel_hitrun", "discord_channel", "", "discord", "Hit & Run",
             section="salons"),
     Setting("DISCORD_SALON_PROFIL", "bot_channel_profil", "discord_channel", "", "discord", "Profil",
+            section="salons"),
+    Setting("DISCORD_SALON_FAVORIS", "bot_channel_favori", "discord_channel", "", "discord", "Favoris",
             section="salons"),
 
     # --- Alertes

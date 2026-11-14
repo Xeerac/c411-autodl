@@ -9,7 +9,7 @@ import urllib.request
 from .commun import USER_AGENT, __version__, _human, log
 
 # Couleur de la barre latérale des embeds Discord, d'après l'emoji qui ouvre le message
-COLORS = {"📥": 0x2ECC71, "✅": 0x2ECC71, "▶️": 0x2ECC71, "🎉": 0xF1C40F, "📊": 0x5865F2,
+COLORS = {"⭐": 0xF1C40F, "📥": 0x2ECC71, "✅": 0x2ECC71, "▶️": 0x2ECC71, "🎉": 0xF1C40F, "📊": 0x5865F2,
           "⏸️": 0xE67E22, "⚠️": 0xE74C3C, "🗑️": 0x95A5A6, "💤": 0x95A5A6, "🔚": 0x95A5A6}
 DEFAULT_COLOR = 0x5865F2
 
@@ -40,6 +40,7 @@ KINDS = {
     "ajout": "Ajouts", "retrait": "Retraits (supprimés de c411, inactifs)", "bilan": "Bilan quotidien",
     "disque": "Espace disque", "tracker": "Tracker c411", "ssl": "Certificat SSL", "hitrun": "Hit & Run",
     "profil": "Récap du profil",
+    "favori": "Favoris ajoutés",
 }
 
 

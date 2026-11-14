@@ -80,6 +80,7 @@
     // Sous le ratio : le minimum, et le budget de téléchargement du jour s'il est réglé
     const parts = [];
     if (e.min_ratio) parts.push(`minimum ${e.min_ratio.toFixed(2)}`);
+    if (e.marge != null) parts.push(`marge avant pause ${sizeOf(e.marge)}`);
     if (e.budget) parts.push(`budget du jour ${sizeOf(e.budget.utilise)} / ${sizeOf(e.budget.limite)}`);
     $("kpi-ratio-sub").textContent = parts.join(" · ");
     $("kpi-last-pass").textContent = fmtTime(e.last_pass_at);

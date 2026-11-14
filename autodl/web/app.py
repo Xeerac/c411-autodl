@@ -386,6 +386,55 @@ def create_app(engine, auth: Auth, store, config_errors: list[str] | None = None
         transmit_domain()
         return {"ok": True}
 
+    # ------------------------------------------------------------------ simulateur de filtres
+
+    simulations: dict = {}
+
+    @app.post("/api/simulation")
+    async def api_simulation(request: Request):
+        session = current(request)
+        if not session:
+            return JSONResponse({"erreur": "non connecté"}, status_code=401)
+        if not secrets.compare_digest(session["csrf"], request.headers.get("X-CSRF-Token", "")):
+            return JSONResponse({"erreur": "jeton invalide"}, status_code=403)
+        body = await request.json()
+        group = str(body.get("groupe") or "")
+        if group not in GROUPS:
+            return JSONResponse({"erreur": "groupe inconnu"}, status_code=404)
+        form = {k: str(v) for k, v in (body.get("valeurs") or {}).items()}
+        cfg, errors = formulaire.preview_cfg(group, form, store)  # les valeurs saisies, pas encore enregistrées
+        blocking = formulaire.field_errors(group, errors)
+        if blocking:
+            return {"ok": False, "message": " ; ".join(blocking)}
+        if not cfg["api_key"]:
+            return {"ok": False, "message": "Il faut la clé API Torznab (Configuration > c411)."}
+        import json as _json
+        import time as _time
+        from starlette.concurrency import run_in_threadpool
+        from ..c411 import C411
+        from ..simulation import simulate
+        key = _json.dumps({k: (v.pattern if hasattr(v, "pattern") else v) for k, v in cfg.items()},
+                          sort_keys=True, default=str)
+        cached = simulations.get(key)
+        if cached and _time.time() - cached[0] < 60:  # même réglage : on ne réinterroge pas c411 pendant 1 min
+            return cached[1]
+        eng = state["engine"]
+        seen = eng.ctx.get("state") if eng is not None else None
+
+        def run() -> dict:
+            try:
+                c411 = C411(cfg["c411_url"], cfg["api_key"], cfg["delay"])
+                return {"ok": True, **simulate(cfg, c411, seen, pages=min(max(cfg["pages"], 2), 3))}
+            except Exception as e:
+                return {"ok": False, "message": f"c411 injoignable : {str(e)[:200]}"}
+        result = await run_in_threadpool(run)
+        if result.get("ok"):
+            simulations.clear()
+            simulations[key] = (_time.time(), result)
+            log.info("Interface : simulation des filtres (%s) : %d acceptés sur %d", group,
+                     result["acceptes"], result["vus"])
+        return result
+
     # ------------------------------------------------------------------ bot Discord : listes pour le formulaire
 
     @app.post("/api/discord/listes")

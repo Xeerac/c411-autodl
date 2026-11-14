@@ -77,6 +77,8 @@ def statut_embed(snap: dict) -> dict:
         {"name": "Ajouts", "value": f"{snap.get('last_added', 0)} au dernier passage, "
                                     f"{snap.get('total_added', 0)} depuis le démarrage", "inline": True},
     ]
+    if snap.get("marge") is not None:
+        fields.append({"name": "Marge avant pause", "value": _human(snap["marge"]), "inline": True})
     if snap.get("budget"):
         b = snap["budget"]
         fields.append({"name": "Budget du jour", "value": f"{_human(b['utilise'])} / {_human(b['limite'])}",
