@@ -386,6 +386,165 @@ def create_app(engine, auth: Auth, store, config_errors: list[str] | None = None
         transmit_domain()
         return {"ok": True}
 
+    # ------------------------------------------------------------------ recherche sur c411 et ajout manuel
+
+    def engine_or_error():
+        eng = state["engine"]
+        if eng is None:
+            return None, JSONResponse({"erreur": "moteur arrêté : configuration incomplète"}, status_code=409)
+        return eng, None
+
+    def csrf_header_ok(request: Request, session: dict) -> bool:
+        return secrets.compare_digest(session["csrf"], request.headers.get("X-CSRF-Token", ""))
+
+    @app.get("/recherche", response_class=HTMLResponse)
+    def recherche_page(request: Request):
+        session = current(request)
+        if not session:
+            return redirect("/connexion")
+        return templates.TemplateResponse(request, "recherche.html", page_context(request, session))
+
+    @app.get("/api/recherche")
+    async def api_recherche(request: Request, q: str = "", tout: int = 0):
+        if not current(request):
+            return JSONResponse({"erreur": "non connecté"}, status_code=401)
+        eng, error = engine_or_error()
+        if error:
+            return error
+        from starlette.concurrency import run_in_threadpool
+        from ..ajout import search
+        try:
+            results = await run_in_threadpool(search, eng.cfg, eng.ctx, q[:100], bool(tout))
+        except Exception as e:
+            return {"ok": False, "message": f"c411 injoignable : {str(e)[:200]}", "resultats": []}
+        return {"ok": True, "resultats": results}
+
+    @app.post("/api/recherche/ajouter")
+    async def api_recherche_ajouter(request: Request):
+        session = current(request)
+        if not session:
+            return JSONResponse({"erreur": "non connecté"}, status_code=401)
+        if not csrf_header_ok(request, session):
+            return JSONResponse({"erreur": "jeton invalide"}, status_code=403)
+        eng, error = engine_or_error()
+        if error:
+            return error
+        if eng.read_only:
+            return {"ok": False, "message": "Lecture seule : aucun ajout possible."}
+        from starlette.concurrency import run_in_threadpool
+        from ..ajout import cached, manual_add
+        item = cached(str((await request.json()).get("id", "")))
+        if item is None:
+            return {"ok": False, "message": "Résultat expiré : relance la recherche."}
+        try:
+            result = await run_in_threadpool(eng.exclusive, manual_add, eng.cfg, eng.ctx, item, "l'interface")
+        except Exception as e:
+            result = {"ok": False, "message": f"Échec : {str(e)[:200]}"}
+        dashboard.invalidate()
+        return result
+
+    # ------------------------------------------------------------------ détail d'un torrent et actions
+
+    def own_torrent(eng, h: str) -> dict | None:
+        """Le torrent, s'il est géré par le programme (tag) : on n'agit jamais sur les autres."""
+        qbit = eng.ctx["qbit"]
+        qbit.login(quiet=True)
+        found = [t for t in qbit.torrents(tag=eng.cfg["own_tag"]) if t["hash"].lower() == h.lower()]
+        return found[0] if found else None
+
+    @app.get("/api/torrent/{h}")
+    async def api_torrent(h: str, request: Request):
+        if not current(request):
+            return JSONResponse({"erreur": "non connecté"}, status_code=401)
+        eng, error = engine_or_error()
+        if error:
+            return error
+        from starlette.concurrency import run_in_threadpool
+        from ..hitrun import status as hitrun_status
+
+        def details() -> dict:
+            t = own_torrent(eng, h)
+            if t is None:
+                return {"ok": False, "message": "Ce torrent n'est plus dans qBittorrent (ou n'a pas le tag du programme)."}
+            qbit = eng.ctx["qbit"]
+            props = qbit.properties(t["hash"])
+            trackers = [{"url": tr.get("url", "").split("/announce")[0], "statut": tr.get("status"),
+                         "message": tr.get("msg") or "", "seeders": tr.get("num_seeds"), "leechers": tr.get("num_leeches")}
+                        for tr in qbit.trackers(t["hash"]) if tr.get("url", "").startswith("http")]
+            hr = hitrun_status(t)
+            return {"ok": True, "nom": t.get("name"), "etat": t.get("state"), "categorie": t.get("category"),
+                    "tags": t.get("tags"), "taille": t.get("size"), "envoye": t.get("uploaded"),
+                    "recu": t.get("downloaded"), "ratio": round(float(t.get("ratio") or 0), 2),
+                    "seed_h": hr["seed_h"], "hitrun": hr, "ajoute_le": t.get("added_on"),
+                    "derniere_activite": t.get("last_activity"), "seeders": t.get("num_complete"),
+                    "leechers": t.get("num_incomplete"), "connectes": t.get("num_leechs"),
+                    "vitesse_envoi": t.get("upspeed"), "commentaire": props.get("comment", "")[:300],
+                    "trackers": trackers, "en_pause": t.get("state") in ("pausedUP", "stoppedUP", "pausedDL", "stoppedDL")}
+        try:
+            return await run_in_threadpool(details)
+        except Exception as e:
+            return {"ok": False, "message": f"qBittorrent injoignable : {str(e)[:200]}"}
+
+    @app.post("/api/torrent/{h}/{action}")
+    async def api_torrent_action(h: str, action: str, request: Request):
+        session = current(request)
+        if not session:
+            return JSONResponse({"erreur": "non connecté"}, status_code=401)
+        if not csrf_header_ok(request, session):
+            return JSONResponse({"erreur": "jeton invalide"}, status_code=403)
+        if action not in ("relancer", "retirer", "retirer_fichiers"):
+            return JSONResponse({"erreur": "action inconnue"}, status_code=404)
+        eng, error = engine_or_error()
+        if error:
+            return error
+        if eng.read_only:
+            return {"ok": False, "message": "Lecture seule : aucune action possible."}
+        from starlette.concurrency import run_in_threadpool
+
+        def act() -> dict:
+            t = own_torrent(eng, h)
+            if t is None:
+                return {"ok": False, "message": "Ce torrent n'est plus dans qBittorrent (ou n'a pas le tag du programme)."}
+            qbit = eng.ctx["qbit"]
+            if action == "relancer":
+                qbit.start(t["hash"])
+                log.info("Interface (%s) : %s relancé", session["user"], t["name"])
+                return {"ok": True, "message": "Torrent relancé."}
+            # fichiers partagés avec un autre torrent (cross-seed) : toujours gardés
+            shared = any(o["hash"] != t["hash"] and o.get("content_path") == t.get("content_path")
+                         for o in qbit.torrents())
+            delete_files = action == "retirer_fichiers" and not shared
+            qbit.delete(t["hash"], delete_files)
+            what = "retiré, fichiers supprimés" if delete_files else "retiré, fichiers conservés" + (
+                " (utilisés par un autre torrent)" if shared else "")
+            log.info("Interface (%s) : %s %s", session["user"], t["name"], what)
+            if eng.ctx.get("notifier"):
+                eng.ctx["notifier"].send(f"🗑️ **Retiré depuis l'interface** : {t['name']}, {what}.", kind="retrait")
+            return {"ok": True, "message": f"Torrent {what}."}
+        try:
+            result = await run_in_threadpool(eng.exclusive, act)
+        except Exception as e:
+            result = {"ok": False, "message": f"Échec : {str(e)[:200]}"}
+        dashboard.invalidate()
+        return result
+
+    # ------------------------------------------------------------------ centre des alertes
+
+    @app.get("/alertes", response_class=HTMLResponse)
+    def alertes_page(request: Request):
+        session = current(request)
+        if not session:
+            return redirect("/connexion")
+        from ..evenements import LABELS
+        return templates.TemplateResponse(request, "alertes.html", page_context(request, session, types=LABELS))
+
+    @app.get("/api/alertes")
+    def api_alertes(request: Request):
+        if not current(request):
+            return JSONResponse({"erreur": "non connecté"}, status_code=401)
+        from ..evenements import EVENTS, LABELS
+        return {"evenements": EVENTS.list(), "types": LABELS}
+
     # ------------------------------------------------------------------ simulateur de filtres
 
     simulations: dict = {}

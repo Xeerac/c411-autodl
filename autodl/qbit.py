@@ -89,6 +89,17 @@ class QBit:
                 raise
             self._form("torrents/pause", {"hashes": h})  # qBittorrent 4.x
 
+    def start(self, h: str) -> None:
+        try:
+            self._form("torrents/start", {"hashes": h})  # qBittorrent 5.x
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            self._form("torrents/resume", {"hashes": h})  # qBittorrent 4.x
+
+    def properties(self, h: str) -> dict:
+        return json.loads(self._req("torrents/properties?" + urllib.parse.urlencode({"hash": h})))
+
     def set_category(self, h: str, category: str) -> None:
         self._form("torrents/setCategory", {"hashes": h, "category": category})
 

@@ -113,7 +113,7 @@ def main(argv=None) -> None:
 
     ctx = build_context(cfg, dry_run=args.dry_run)  # pas de notification pour un essai à blanc
     if args.test_notif:
-        if "notifier" not in ctx:
+        if not ctx.get("notifier") or not ctx["notifier"].enabled:
             sys.exit("Aucune notification configurée (DISCORD_WEBHOOK_URL ou TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID)"
                      if not args.dry_run else "Pas de notification de test en essai à blanc.")
         ctx["notifier"].send("✅ **c411-autodl** : test de notification réussi.")

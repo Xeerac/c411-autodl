@@ -22,6 +22,7 @@ COMMANDS = {
     "bilan": "Le bilan depuis le dernier bilan quotidien (sans le remplacer)",
     "hitrun": "Torrents pas encore quittes (72 h de seed ou ratio 1,0)",
     "profil": "Ton profil c411 : niveau, quêtes, voies, Zen",
+    "recherche": "Chercher sur c411 et ajouter un torrent (boutons)",
     "pause": "Met les ajouts en pause",
     "reprise": "Reprend les ajouts",
     "passage": "Lance un passage tout de suite",
@@ -106,6 +107,16 @@ def hitrun_embed(summary: dict) -> dict:
             "fields": [{"name": k, "value": str(v), "inline": True} for k, v in
                        (("Quittes", c["quitte"]), ("En seed", c["seed"]), ("Téléchargement", c["telechargement"]),
                         ("À risque", c["risque"]))]}
+
+
+def recherche_embed(query: str, results: list[dict]) -> dict:
+    lines = []
+    for i, r in enumerate(results, 1):
+        tag = " · déjà présent" if r["present"] else (" · freeleech" if r["freeleech"] else "")
+        lines.append(f"**{i}.** {r['titre'][:80]}\n{r['taille_txt']} · {r['seeders']} S / "
+                     f"{'?' if r['leechers'] < 0 else r['leechers']} L · {r['type']}{tag}")
+    return {"title": f"🔎 c411 : « {query[:60]} »", "color": BLURPLE,
+            "description": "\n".join(lines) or "Aucun résultat dans tes catégories surveillées."}
 
 
 def aide_embed() -> dict:
@@ -223,6 +234,55 @@ class CommandBot:
                 await interaction.followup.send(embed=reply(hitrun_embed(await asyncio.to_thread(compute))))
             except Exception as e:
                 await interaction.followup.send(f"Suivi indisponible : {str(e)[:200]}")
+
+        @tree.command(name="recherche", description=COMMANDS["recherche"], guild=guild)
+        @app_commands.describe(texte="Titre, auteur, série…", toutes="Chercher dans toutes les catégories")
+        async def recherche(interaction, texte: str, toutes: bool = False):
+            if not await check(interaction):
+                return
+            await interaction.response.defer()
+            from .ajout import manual_add, search
+            try:
+                results = (await asyncio.to_thread(search, engine.cfg, engine.ctx, texte, toutes))[:5]
+            except Exception as e:
+                await interaction.followup.send(f"Recherche impossible : {str(e)[:200]}")
+                return
+            view = discord.ui.View(timeout=600)
+            for i, r in enumerate(results, 1):
+                if r["present"]:
+                    continue
+                button = discord.ui.Button(label=f"Ajouter {i}", style=discord.ButtonStyle.success)
+
+                async def clicked(click, r=r, button=button, view=view):
+                    roles = [x.id for x in getattr(click.user, "roles", [])]
+                    refused = allowed(roles, click.guild_id, engine.cfg)
+                    if refused or engine.read_only:
+                        await click.response.send_message(refused or "Lecture seule.", ephemeral=True)
+                        return
+                    await click.response.defer()
+                    from .ajout import cached
+                    item = cached(r["id"])
+                    if item is None:
+                        await click.followup.send("Résultat expiré : relance /recherche.", ephemeral=True)
+                        return
+                    try:
+                        result = await asyncio.to_thread(engine.exclusive, manual_add, engine.cfg, engine.ctx,
+                                                         item, "Discord")
+                    except Exception as e:
+                        result = {"ok": False, "message": f"Échec : {str(e)[:200]}"}
+                    log.info("Bot Discord : ajout demandé par %s : %s", click.user, result["message"])
+                    if result["ok"]:
+                        button.disabled = True
+                        button.label = "Ajouté"
+                        try:
+                            await click.message.edit(view=view)
+                        except Exception:
+                            pass
+                    await click.followup.send(("✅ " if result["ok"] else "⛔ ") + result["message"])
+                button.callback = clicked
+                view.add_item(button)
+            await interaction.followup.send(embed=reply(recherche_embed(texte, results)),
+                                            view=view if view.children else discord.utils.MISSING)
 
         @tree.command(name="profil", description=COMMANDS["profil"], guild=guild)
         async def profil(interaction):

@@ -9,7 +9,8 @@
       <h1 id="titre-ajouts">Ajouts</h1>
       <p class="muted small" id="ajouts-resume">Tous les torrents ajoutés par le programme, avec leur état actuel dans qBittorrent.</p>
     </div>
-    <span class="updated" id="ajouts-maj"></span>
+    <span class="ajouts-tools"><span class="updated" id="ajouts-maj"></span>
+      <a class="btn btn-sm" href="/recherche">{{ icon("radar") }}Rechercher sur c411</a></span>
   </header>
 
   <div class="filters" role="search">
@@ -48,5 +49,14 @@
     <button class="btn btn-sm" type="button" id="ajouts-plus" hidden>Afficher 50 de plus</button>
   </div>
 </section>
+
+<dialog class="drawer" id="detail" aria-labelledby="detail-titre">
+  <header class="drawer-head">
+    <h2 id="detail-titre">Torrent</h2>
+    <button class="btn btn-ghost btn-sm" type="button" id="detail-fermer" aria-label="Fermer">✕</button>
+  </header>
+  <div class="drawer-body" id="detail-corps"></div>
+  <footer class="drawer-actions" id="detail-actions"></footer>
+</dialog>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', path='ajouts.js') }}?v={{ version }}" defer></script>{% endblock %}

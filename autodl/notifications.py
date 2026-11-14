@@ -51,7 +51,8 @@ class Notifier:
     """
 
     def __init__(self, discord_webhook: str, tg_token: str, tg_chat: str, pauses: bool,
-                 bot: dict | None = None):
+                 bot: dict | None = None, events=None):
+        self.events = events  # historique (centre des alertes), ou None
         self.discord = discord_webhook
         self.tg_token, self.tg_chat = tg_token, tg_chat
         self.pauses = pauses
@@ -85,6 +86,11 @@ class Notifier:
         Discord reçoit un embed (celui fourni, sinon construit à partir du texte), dans le salon du type de
         message (bot) ou par le webhook ; Telegram reçoit le texte.
         """
+        if self.events is not None:
+            try:
+                self.events.record(text, kind, embed)
+            except Exception as e:
+                log.debug("Historique des alertes : %s", e)
         if self.bot or self.discord:
             payload = {"embeds": [finish_embed(dict(embed)) if embed else text_embed(text)],
                        "allowed_mentions": {"parse": []}}  # jamais de @everyone, même dans un titre de torrent

@@ -1,0 +1,28 @@
+{% extends "_app_layout.html" %}
+{% from "_icones.html" import icon with context %}
+{% block title %}Recherche · c411-autodl{% endblock %}
+{% block nav_ajouts %}active{% endblock %}
+{% block content %}
+<section class="panel" aria-labelledby="titre-recherche">
+  <header class="panel-head">
+    <div>
+      <h1 id="titre-recherche">Rechercher sur c411</h1>
+      <p class="muted small">Ajoute un torrent toi-même. Les protections restent actives : ratio minimum, budget du jour, espace disque, torrents déjà présents.</p>
+    </div>
+    <a class="btn btn-sm btn-ghost" href="/ajouts">Retour aux ajouts</a>
+  </header>
+  <form class="search-bar" id="r-form" role="search">
+    <input type="search" id="r-texte" placeholder="Titre, auteur, série…" aria-label="Recherche" minlength="2" required autofocus>
+    <label class="switch small"><input type="checkbox" id="r-tout"><span class="switch-track" aria-hidden="true"></span><span class="switch-label">Toutes les catégories</span></label>
+    <button class="btn btn-primary" type="submit" id="r-go">Rechercher</button>
+  </form>
+  <p class="muted small" id="r-statut">Par défaut, la recherche porte sur tes catégories surveillées.</p>
+  <div class="table-wrap">
+    <table class="table table-recherche" id="r-resultats" hidden>
+      <thead><tr><th scope="col">Torrent</th><th scope="col">Type</th><th scope="col" class="num">Taille</th><th scope="col" class="num">Seeders</th><th scope="col" class="num">Leechers</th><th scope="col"></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='recherche.js') }}?v={{ version }}" defer></script>{% endblock %}

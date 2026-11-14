@@ -1,0 +1,27 @@
+{% extends "_app_layout.html" %}
+{% from "_icones.html" import icon with context %}
+{% block title %}Alertes · c411-autodl{% endblock %}
+{% block nav_alertes %}active{% endblock %}
+{% block content %}
+<section class="panel" aria-labelledby="titre-alertes">
+  <header class="panel-head">
+    <div>
+      <h1 id="titre-alertes">Alertes</h1>
+      <p class="muted small">Les messages importants des derniers jours : ajouts, retraits, alertes, pauses, bilans et récaps. Les 300 derniers sont gardés.</p>
+    </div>
+    <span class="updated" id="alertes-maj"></span>
+  </header>
+  <div class="filters filters-alertes" role="search">
+    <input type="search" id="a-recherche" placeholder="Rechercher…" aria-label="Rechercher dans les alertes">
+    <select id="a-type" aria-label="Type">
+      <option value="">Tous les types</option>
+      {% for k, label in types.items() %}<option value="{{ k }}">{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <ol class="events" id="evenements" aria-live="polite">
+    <li class="event"><span class="skeleton w-80"></span></li>
+  </ol>
+  <p class="muted small" id="alertes-compte"></p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='alertes.js') }}?v={{ version }}" defer></script>{% endblock %}

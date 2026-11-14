@@ -53,6 +53,8 @@ class Engine:
         self.paused = False
         self._last_beat = time.monotonic()
         self._lock = threading.Lock()
+        # Un seul travail à la fois sur la seedbox : passage, tâche, ou ajout manuel (recherche, Discord)
+        self._work = threading.RLock()
         self._actions: queue.Queue = queue.Queue()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
@@ -120,7 +122,20 @@ class Engine:
 
     # ------------------------------------------------------------------ un cycle
 
+    def exclusive(self, func, *args, timeout: float = 180, **kwargs):
+        """Exécute func quand aucun passage ni aucune tâche n'est en cours (ajouts manuels)."""
+        if not self._work.acquire(timeout=timeout):
+            raise RuntimeError("un passage est en cours, réessaie dans une minute")
+        try:
+            return func(*args, **kwargs)
+        finally:
+            self._work.release()
+
     def step(self) -> float:
+        with self._work:
+            return self._step()
+
+    def _step(self) -> float:
         """Un cycle complet. Retourne le nombre de secondes à attendre avant le suivant."""
         start = time.monotonic()
         if self.paused:
@@ -162,6 +177,10 @@ class Engine:
     # ------------------------------------------------------------------ tâches ponctuelles
 
     def run_task(self, name: str) -> dict:
+        with self._work:
+            return self._run_task(name)
+
+    def _run_task(self, name: str) -> dict:
         """Exécute une tâche ponctuelle. Les aperçus sont forcés en essai à blanc."""
         task = {"id": name, "nom": TASKS[name], "debut": time.time(), "fin": None, "resultat": "", "ok": None}
         self._set(task=dict(task))

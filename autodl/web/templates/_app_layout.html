@@ -11,14 +11,14 @@
   <nav class="nav" aria-label="Navigation principale">
     <a href="/" class="{% block nav_accueil %}{% endblock %}">{{ icon("tableau") }}<span>Tableau de bord</span></a>
     <a href="/ajouts" class="{% block nav_ajouts %}{% endblock %}">{{ icon("dossiers") }}<span>Ajouts</span></a>
-    <a href="/releves" class="{% block nav_releves %}{% endblock %}">{{ icon("courbe") }}<span>Relevés</span></a>
+    <a href="/releves" class="{% block nav_releves %}{% endblock %}">{{ icon("courbe") }}<span>Suivi</span></a>
+    <a href="/alertes" class="{% block nav_alertes %}{% endblock %}">{{ icon("alerte") }}<span>Alertes</span></a>
     <a href="/journal" class="{% block nav_journal %}{% endblock %}">{{ icon("journal") }}<span>Journal</span></a>
-    <a href="/configuration" class="{% block nav_config %}{% endblock %}">{{ icon("reglages") }}<span>Configuration</span></a>
-    <a href="/securite" class="{% block nav_securite %}{% endblock %}">{{ icon("verrou") }}<span>Sécurité</span></a>
+    <a href="/configuration" class="{% block nav_config %}{% endblock %}{% block nav_securite %}{% endblock %}">{{ icon("reglages") }}<span>Configuration</span></a>
   </nav>
   <form method="post" action="/deconnexion" class="session">
     <input type="hidden" name="csrf" value="{{ csrf }}">
-    <span class="user">{{ session.user }}</span>
+    <a class="user" href="/securite" title="Sécurité du compte (double authentification)">{{ icon("verrou") }}{{ session.user }}</a>
     <button class="btn btn-ghost btn-sm" type="submit" title="Déconnexion">{{ icon("sortie") }}<span class="sr-label">Déconnexion</span></button>
   </form>
 </header>

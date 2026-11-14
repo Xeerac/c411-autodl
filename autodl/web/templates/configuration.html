@@ -8,6 +8,7 @@
     {% for gid, (title, _) in groups.items() %}
       <a href="/configuration/{{ gid }}" class="{{ 'active' if gid == groupe else '' }}">{{ title }}</a>
     {% endfor %}
+    <a href="/securite" class="config-link">{{ icon("verrou") }}Sécurité du compte</a>
     <p class="config-source muted">Enregistré dans <code>donnees/{{ source }}</code></p>
   </aside>
 

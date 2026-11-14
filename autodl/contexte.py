@@ -21,16 +21,17 @@ def build_context(cfg: dict, dry_run: bool = False) -> dict:
         "state": State(DATA / "state.json"),
         "tracking": Tracking(DATA / "suivi.json"),
     }
-    notifier = make_notifier(cfg)
-    if notifier.enabled and not dry_run:
-        ctx["notifier"] = notifier
+    if not dry_run:
+        # Toujours présent (même sans Discord ni Telegram) : il alimente aussi le centre des alertes
+        from .evenements import EVENTS
+        ctx["notifier"] = make_notifier(cfg, EVENTS)
     return ctx
 
 
-def make_notifier(cfg: dict) -> Notifier:
+def make_notifier(cfg: dict, events=None) -> Notifier:
     from .notifications import KINDS
     bot = None
     if cfg.get("bot_on"):
         channels = {kind: cfg[f"bot_channel_{kind}"] for kind in KINDS if cfg.get(f"bot_channel_{kind}")}
         bot = {"token": cfg["bot_token"], "channel": cfg["bot_channel"], "channels": channels}
-    return Notifier(cfg["discord_webhook"], cfg["telegram_token"], cfg["telegram_chat"], cfg["notif_pauses"], bot)
+    return Notifier(cfg["discord_webhook"], cfg["telegram_token"], cfg["telegram_chat"], cfg["notif_pauses"], bot, events)
