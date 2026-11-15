@@ -85,6 +85,13 @@
     $("t-ajoutes").textContent = String(d.totaux.ajoutes);
     $("t-ajoutes-sub").textContent = `dont ${d.totaux.presents} encore dans qBittorrent`;
     monthChart(d.mois);
+    $("table-mois-detail").tBodies[0].replaceChildren(...d.mois.slice(-4).reverse().map((m) => el("tr", {}, [
+      el("td", { text: m.libelle }),
+      el("td", { class: "num" }, [el("strong", { text: m.envoye_txt })]),
+      el("td", { class: "num", text: m.recu_txt }),
+      el("td", { class: "num", text: m.jours > 1 ? human(m.envoye / Math.max(m.jours - 1, 1)) : "–" }),
+      el("td", { class: "num", text: m.ratio.toFixed(2) }),
+    ])));
     addsTable(d.ajouts_par_mois);
     $("table-cats").tBodies[0].replaceChildren(...d.categories.map((c) => el("tr", {}, [
       el("td", {}, [chip(c.type), c.depuis ? el("span", { class: "cat-since", text: `depuis le ${c.depuis.split("-").reverse().join("/")}` }) : null]),

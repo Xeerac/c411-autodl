@@ -856,3 +856,6 @@ body.auth {
 .table-mois .cell-type .bar { margin-top: .35rem; height: 4px; }
 .table-mois .bar-fill { background: var(--tc, var(--t-autre)); }
 .table-mois .row-total td { border-top: 1px solid var(--line-2); color: var(--text-2); }
+
+.table-mois-detail { margin-top: 1rem; }
+.table-mois-detail th, .table-mois-detail td { white-space: nowrap; }
