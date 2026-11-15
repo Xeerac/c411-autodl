@@ -27,14 +27,14 @@
   </section>
   <section class="panel" aria-labelledby="titre-ajouts-mois">
     <header class="panel-head"><h2 id="titre-ajouts-mois">Ajouts par mois</h2></header>
-    <div class="table-wrap"><table class="table" id="table-ajouts-mois"><thead></thead><tbody></tbody></table></div>
+    <div class="table-wrap"><table class="table table-mois" id="table-ajouts-mois"><thead></thead><tbody></tbody></table></div>
   </section>
 </div>
 
 <section class="panel" aria-labelledby="titre-cats">
   <header class="panel-head"><h2 id="titre-cats">Rentabilité de chaque catégorie</h2><span class="updated">depuis son premier ajout</span></header>
   <div class="table-wrap">
-    <table class="table" id="table-cats">
+    <table class="table table-cats" id="table-cats">
       <thead><tr><th scope="col">Catégorie</th><th scope="col" class="num">Torrents</th><th scope="col" class="num">Taille</th><th scope="col" class="num">Envoyé</th><th scope="col" class="num">Par torrent</th><th scope="col" class="num">Rendement</th><th scope="col" class="num">Rien envoyé</th></tr></thead>
       <tbody></tbody>
     </table>
@@ -44,7 +44,8 @@
 <section class="panel" aria-labelledby="titre-top">
   <header class="panel-head"><h2 id="titre-top">Les 20 torrents qui ont le plus envoyé</h2></header>
   <div class="table-wrap">
-    <table class="table" id="table-top">
+    <table class="table table-top" id="table-top">
+      <colgroup><col class="c-rang"><col><col class="c-type"><col class="c-taille"><col class="c-envoye"><col class="c-rdt"><col class="c-jours"></colgroup>
       <thead><tr><th scope="col">#</th><th scope="col">Torrent</th><th scope="col">Type</th><th scope="col" class="num">Taille</th><th scope="col" class="num">Envoyé</th><th scope="col" class="num">Rendement</th><th scope="col" class="num">Depuis</th></tr></thead>
       <tbody></tbody>
     </table>

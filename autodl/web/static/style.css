@@ -839,3 +839,13 @@ body.auth {
 .subtabs a { padding: .4rem .9rem; border-radius: 999px; font-size: var(--fs-sm); color: var(--text-3); text-decoration: none; }
 .subtabs a:hover { color: var(--text); }
 .subtabs a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+/* ---------------------------------------------------------------- statistiques : tableaux lisibles */
+.table-top { table-layout: fixed; }
+.table-top .c-rang { width: 2.6rem; } .table-top .c-type { width: 7rem; } .table-top .c-taille { width: 6rem; }
+.table-top .c-envoye { width: 6.5rem; } .table-top .c-rdt { width: 5.5rem; } .table-top .c-jours { width: 4.5rem; }
+.table-top .title-cell span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.table-mois th, .table-mois td { white-space: nowrap; }
+.type-label { font-size: var(--fs-xs); font-weight: 600; color: var(--tc, var(--text-2)); }
+.cat-since { display: block; margin-top: .25rem; font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; }
+@media (max-width: 720px) { .table-top { table-layout: auto; } }
