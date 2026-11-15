@@ -844,8 +844,15 @@ body.auth {
 .table-top { table-layout: fixed; }
 .table-top .c-rang { width: 2.6rem; } .table-top .c-type { width: 7rem; } .table-top .c-taille { width: 6rem; }
 .table-top .c-envoye { width: 6.5rem; } .table-top .c-rdt { width: 5.5rem; } .table-top .c-jours { width: 4.5rem; }
-.table-top .title-cell span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.table-top td { vertical-align: middle; }
+.table-top .cell-nom span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .table-mois th, .table-mois td { white-space: nowrap; }
 .type-label { font-size: var(--fs-xs); font-weight: 600; color: var(--tc, var(--text-2)); }
 .cat-since { display: block; margin-top: .25rem; font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; }
 @media (max-width: 720px) { .table-top { table-layout: auto; } }
+
+/* ajouts par mois : un type par ligne */
+.table-mois .cell-type { display: table-cell; min-width: 9rem; }
+.table-mois .cell-type .bar { margin-top: .35rem; height: 4px; }
+.table-mois .bar-fill { background: var(--tc, var(--t-autre)); }
+.table-mois .row-total td { border-top: 1px solid var(--line-2); color: var(--text-2); }

@@ -55,16 +55,27 @@
     box.replaceChildren(svg);
   }
 
+  // Un type par ligne (barre colorée), un mois par colonne : lisible même dans un panneau étroit
   function addsTable(rows) {
     const table = $("table-ajouts-mois");
-    const types = [...new Set(rows.flatMap((r) => Object.keys(r.types)))].sort();
-    table.tHead.replaceChildren(el("tr", {}, [el("th", { text: "Mois" }),
-      ...types.map((t) => el("th", { class: "num" }, [el("span", { class: "type-label", "data-type": t, text: t })])),
-      el("th", { class: "num", text: "Total" })]));
-    table.tBodies[0].replaceChildren(...rows.slice().reverse().map((r) => el("tr", {}, [
-      el("td", { class: "cell-mois", text: r.libelle }), ...types.map((t) => el("td", { class: "num", text: r.types[t] ? String(r.types[t]) : "–" })),
-      el("td", { class: "num" }, [el("strong", { text: String(r.total) })]),
-    ])));
+    const months = rows.slice(-4);  // les 4 derniers mois
+    const totals = {};
+    months.forEach((m) => Object.entries(m.types).forEach(([t, n]) => { totals[t] = (totals[t] || 0) + n; }));
+    const types = Object.keys(totals).sort((a, b) => totals[b] - totals[a]);
+    const best = Math.max(...Object.values(totals), 1);
+    table.tHead.replaceChildren(el("tr", {}, [el("th", { text: "Type" }),
+      ...months.map((m) => el("th", { class: "num", text: m.libelle }))]));
+    const body = types.map((t) => {
+      const fill = el("span", { class: "bar-fill" });
+      requestAnimationFrame(() => { fill.style.transform = `scaleX(${Math.max(totals[t] / best, 0.02)})`; });
+      return el("tr", { "data-type": t }, [
+        el("td", { class: "cell-type" }, [el("span", { class: "type-label", text: t }), el("div", { class: "bar" }, [fill])]),
+        ...months.map((m) => el("td", { class: "num", text: m.types[t] ? String(m.types[t]) : "–" })),
+      ]);
+    });
+    body.push(el("tr", { class: "row-total" }, [el("td", { text: "Total" }),
+      ...months.map((m) => el("td", { class: "num" }, [el("strong", { text: String(m.total) })]))]));
+    table.tBodies[0].replaceChildren(...body);
   }
 
   function render(d) {
@@ -84,7 +95,7 @@
     ])));
     $("table-top").tBodies[0].replaceChildren(...d.top.map((t, i) => el("tr", {}, [
       el("td", { class: "num", text: String(i + 1) }),
-      el("td", { class: "title-cell" }, [el("span", { text: t.nom, title: t.nom })]),
+      el("td", { class: "cell-nom" }, [el("span", { text: t.nom, title: t.nom })]),
       el("td", {}, [chip(t.type)]), el("td", { class: "num", text: t.taille_txt }),
       el("td", { class: "num" }, [el("strong", { text: t.envoye_txt })]),
       el("td", { class: "num", text: `×${t.rendement}` }), el("td", { class: "num", text: `${t.jours} j` }),
