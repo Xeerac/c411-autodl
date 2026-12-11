@@ -24,6 +24,8 @@ Le programme surveille les catégories c411 de ton choix, par exemple eBooks ou 
 - ✅ **Intégration cross-seed** (optionnel) : prévient cross-seed dès qu'un téléchargement est terminé.
 - ✅ **Mode freeleech** (optionnel) : pendant un freeleech sur ton compte, la recherche s'élargit automatiquement (plus de catégories, plus de torrents, plus gros), puisque télécharger ne coûte rien.
 - ✅ **Alertes** : panne du programme, espace disque bas, tracker c411 injoignable, certificat SSL qui expire, torrent à risque de Hit & Run.
+- ✅ **Favoris** : tes auteurs et séries passent en priorité, même hors filtres, avec une notification.
+- ✅ **Recherche c411 intégrée** : cherche un titre et ajoute-le en un clic, depuis l'interface ou depuis Discord.
 - ✅ **Bot Discord** (optionnel) : un salon par type de message, et des commandes (`/statut`, `/ratio`, `/pause`…) réservées au rôle de ton choix.
 - ✅ **Notifications** Discord et/ou Telegram, en option.
 - ✅ **Fonctionne 24 h/24** : lanceur Windows, service systemd pour Linux ou **conteneur Docker**, avec redémarrage automatique.
@@ -394,12 +396,15 @@ Depuis la v2.0, c411-autodl a une **interface web** : un tableau de bord pour su
 
 ### Ce qu'on y trouve
 
-- **Tableau de bord** : l'état du programme (actif, en pause, freeleech, en panne), ton ratio avec une jauge, le volume envoyé par tes torrents, le dernier et le prochain passage. On y voit aussi l'état de qBittorrent, de cross-seed et de Prowlarr (ces deux derniers seulement s'ils sont configurés), les **derniers ajouts** avec ce qu'ils ont déjà envoyé, le **rendement par type** et le **suivi Hit & Run** (torrents quittes, en seed, à risque). Si un budget quotidien est réglé, ce qu'il en reste s'affiche sous le ratio.
-- **Ajouts** : tous les torrents ajoutés par le programme, avec recherche, filtres (type, Hit & Run, rien envoyé, absents de qBittorrent…) et tri (date, rendement, volume envoyé, taille).
+- **Tableau de bord** : l'état du programme (actif, en pause, freeleech, en panne), ton ratio avec une jauge, le volume envoyé par tes torrents, le dernier et le prochain passage. On y voit aussi l'état de qBittorrent, de cross-seed et de Prowlarr (ces deux derniers seulement s'ils sont configurés), les **derniers ajouts** avec ce qu'ils ont déjà envoyé, le **rendement par type** et le **suivi Hit & Run** (torrents quittes, en seed, à risque). Sous le ratio : la **marge avant la pause** (ce que tu peux encore télécharger avant de passer sous `MIN_RATIO`) et, s'il est réglé, ce qu'il reste du budget du jour.
+- **Ajouts** : tous les torrents ajoutés par le programme, avec recherche, filtres (type, Hit & Run, rien envoyé, absents de qBittorrent…) et tri (date, rendement, volume envoyé, taille). Un clic sur une ligne ouvre le **détail du torrent** (état, trackers, seeders et leechers, Hit & Run) avec les boutons **Relancer**, **Retirer** et **Retirer + supprimer les fichiers** (double clic pour confirmer, uniquement sur les torrents du programme ; les fichiers partagés avec un cross-seed sont toujours gardés).
+- **Recherche** (depuis la page Ajouts) : cherche un titre sur c411, dans tes catégories ou dans toutes, et ajoute-le en un clic. Les protections restent actives : ratio minimum, budget du jour, espace disque, torrents déjà présents ; seuls les filtres ne s'appliquent pas, puisque c'est toi qui choisis.
 - **Actions** : passage immédiat, pause et reprise, essai à blanc et bilan. Pour le nettoyage, le retrait des inactifs et le rangement par type : un **aperçu**, qui ne modifie jamais rien, et un bouton **Exécuter** qui le fait vraiment, après une **confirmation**. Le rangement depuis l'interface ne déplace aucun fichier. En lecture seule, aucune action réelle n'est possible.
-- **Configuration** : tous les réglages, rangés par thème, avec une explication sous chaque champ. Un bouton **« Tester »** vérifie chaque service (clés c411, qBittorrent, cross-seed, Prowlarr, notifications) **avant même d'enregistrer**. Les changements sont vérifiés, puis pris en compte **sans redémarrage**.
+- **Configuration** : tous les réglages, rangés par thème, avec une explication sous chaque champ. Le bouton **« Voir l'effet »** (filtres, qualité, catégories, favoris…) montre, sur les derniers torrents de c411, combien seraient acceptés par catégorie et **pourquoi les autres sont refusés**, avec les valeurs saisies, avant même d'enregistrer. Un bouton **« Tester »** vérifie chaque service (clés c411, qBittorrent, cross-seed, Prowlarr, notifications) **avant même d'enregistrer**. Les changements sont vérifiés, puis pris en compte **sans redémarrage**.
 - **Relevés** : chaque matin, ton ratio, ton total envoyé et ton total reçu sur c411 sont relevés et **comparés à la veille** (écart et pourcentage, ▲ en hausse, ▼ en baisse), avec la courbe du ratio jour après jour (un point par jour), l'envoyé de chaque journée, **le rendement de chaque catégorie au fil des jours** et tout l'historique.
-- **Sécurité** : double authentification optionnelle (code à 6 chiffres) et rappel des protections actives.
+- **Statistiques** (onglet Suivi) : envoyé et reçu par mois, ajouts par mois et par type, rentabilité de chaque catégorie depuis son premier ajout, et les 20 torrents qui ont le plus envoyé.
+- **Alertes** : l'historique des 300 derniers messages importants (ajouts, favoris, retraits, pauses, alertes, bilans, récaps), avec filtre par type et recherche, même sans Discord ni Telegram.
+- **Sécurité** (en cliquant sur ton nom, en haut à droite, ou depuis la Configuration) : double authentification optionnelle et rappel des protections actives.
 - **Journal en direct**, avec filtres (ajouts, problèmes, freeleech, nettoyage, cross-seed) et recherche.
 - Un affichage adapté au **téléphone**, avec les onglets en bas de l'écran.
 
@@ -586,6 +591,17 @@ Tous les réglages se trouvent dans le fichier `.env`.
 | `REQUEST_DELAY` | `1` | Pause entre deux requêtes vers c411, en secondes |
 | `RATTRAPAGE_MOTS` | `epub,pdf,cbz,…` | Mots-clés utilisés par `--rattrapage` |
 
+### Favoris
+
+Tes auteurs, séries de BD ou de mangas préférés, à suivre en priorité.
+
+| Réglage | Défaut | Description |
+|---|---|---|
+| `FAVORIS` | *(vide)* | Séparés par des virgules, par exemple `one piece, asterix, junji ito`. Majuscules, accents et ponctuation ne comptent pas : « One.Piece.T105 » correspond à « one piece » |
+| `FAVORIS_RECHERCHE` | `true` | À chaque passage, une recherche c411 par favori (15 au plus), en plus des derniers torrents |
+
+Un torrent dont le titre contient un favori passe **en premier** et est accepté **même s'il ne remplit pas les filtres** habituels (complétés, seeders, formats…), **sauf la taille maximum**. La protection du ratio, le budget du jour et l'espace disque s'appliquent toujours. Chaque favori ajouté envoie une notification ⭐ (salon `DISCORD_SALON_FAVORIS` avec le bot Discord).
+
 ### Catégories et budget
 
 Pour surveiller des catégories très différentes (eBooks, musique, films…), les réglages généraux ne suffisent plus : `FORMATS=epub,cbz` écarterait toute la musique. Les **réglages par catégorie** remplacent, pour une catégorie, certains réglages généraux.
@@ -760,6 +776,8 @@ Au premier lancement, les torrents déjà terminés ne sont **pas** renvoyés : 
 |---|---|---|
 | `BILAN_QUOTIDIEN` | `false` | `true` = un bilan par jour, dans le journal et sur Discord/Telegram |
 | `BILAN_HEURE` | `8` | Heure d'envoi (0 à 23). C'est aussi l'heure du relevé quotidien de l'onglet « Relevés » et du récap du profil |
+| `RECAP_HEBDO` | `false` | `true` = chaque **lundi**, à la même heure, le récap de la semaine : ratio, envoyé et reçu, ajouts par type, catégorie et torrents qui ont le plus envoyé |
+| `RECAP_MENSUEL` | `false` | `true` = le **1er de chaque mois**, le même récap sur le mois écoulé |
 | `RECAP_PROFIL` | `false` | `true` = à la même heure, un récap de ton **profil c411** (voir ci-dessous). Nécessite la clé API Profil |
 
 **Récap du profil c411** : niveau et XP (avec une barre de progression), classe, emblème et étoiles, bonus de l'arbre, quêtes, avancement des quatre voies (seed, upload, spécialisation, compétitivité), Zen (solde, gagné, dépensé), ratio **officiel** et ratio **mesuré par le tracker** (sans le crédit acheté ou offert), envoyé et reçu, équipe, et l'état du compte (téléchargement bloqué, freeleech, bonus) quand il y a quelque chose à signaler. Chaque jour, il est comparé à la veille : XP gagnée, quêtes terminées, Zen gagné ou dépensé. Avec le [bot Discord](#bot-discord), il a son propre salon (`DISCORD_SALON_PROFIL`) et la commande `/profil` l'affiche à tout moment.
@@ -804,6 +822,7 @@ Plutôt qu'un webhook, tu peux utiliser un **bot Discord**. Il envoie chaque typ
 | `/bilan` | Le bilan depuis le dernier bilan quotidien, sans le remplacer |
 | `/hitrun` | Les torrents pas encore quittes (72 h de seed ou ratio de 1,0) |
 | `/profil` | Ton profil c411 : niveau, quêtes, voies, Zen, ratio |
+| `/recherche` | Chercher sur c411 : les 5 premiers résultats, avec un bouton **Ajouter** sous chacun (mêmes protections que l'interface) |
 | `/pause`, `/reprise`, `/passage` | Mettre les ajouts en pause, les reprendre, lancer un passage tout de suite |
 | `/aide` | La liste des commandes, visible par toi seul |
 
@@ -826,7 +845,7 @@ Plutôt qu'un webhook, tu peux utiliser un **bot Discord**. Il envoie chaque typ
 | `DISCORD_SERVEUR` | *(vide)* | Identifiant du serveur |
 | `DISCORD_SALON` | *(vide)* | Identifiant du salon principal |
 | `DISCORD_ROLE` | *(vide)* | Identifiant du rôle autorisé à utiliser les commandes |
-| `DISCORD_SALON_AJOUTS`, `_RETRAITS`, `_BILAN`, `_DISQUE`, `_TRACKER`, `_SSL`, `_HIT_AND_RUN`, `_PROFIL` | *(vide)* | Un salon par type de message (vide = salon principal) |
+| `DISCORD_SALON_AJOUTS`, `_RETRAITS`, `_BILAN`, `_DISQUE`, `_TRACKER`, `_SSL`, `_HIT_AND_RUN`, `_PROFIL`, `_FAVORIS`, `_RECAPS` | *(vide)* | Un salon par type de message (vide = salon principal) |
 
 Sans l'interface, les identifiants se copient dans Discord avec le **mode développeur** (Paramètres → Avancés), puis un clic droit sur le serveur, le salon ou le rôle → **Copier l'identifiant**.
 

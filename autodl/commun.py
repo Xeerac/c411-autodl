@@ -8,7 +8,7 @@ import uuid
 from pathlib import Path
 
 
-__version__ = "2.7.0-beta.6"
+__version__ = "2.7.0"
 
 
 # Dossier du programme (au-dessus du paquet autodl/) : on y trouve .env et donnees/

@@ -1,5 +1,27 @@
 # Historique des versions
 
+## v2.7.0 — 2026-12-11
+
+**Simulateur de filtres** : bouton « Voir l'effet » dans la configuration (c411, filtres, qualité, catégories, favoris…). Sur les derniers torrents de c411, combien seraient acceptés par catégorie, pourquoi les autres sont refusés et des exemples, avec les valeurs saisies avant même d'enregistrer.
+
+**Marge avant la pause** : ce que tu peux encore télécharger avant de passer sous `MIN_RATIO`, sous le ratio du tableau de bord et dans `/statut`.
+
+**Favoris** (`FAVORIS`) : auteurs et séries suivis en priorité, acceptés même hors filtres (sauf la taille maximum), cherchés sur c411 à chaque passage, notification ⭐ et salon Discord « Favoris ».
+
+**Détail d'un torrent** (page Ajouts) : état, trackers, seeders et leechers, Hit & Run, avec Relancer, Retirer et Retirer + supprimer les fichiers (confirmation, uniquement les torrents du programme, fichiers partagés avec un cross-seed gardés).
+
+**Centre des alertes** (onglet Alertes) : les 300 derniers messages importants, avec filtre et recherche, même sans Discord ni Telegram.
+
+**Recherche c411 et ajout manuel** : page Recherche et commande Discord `/recherche` avec un bouton « Ajouter » sous chaque résultat. Mêmes protections que le passage automatique (ratio, budget, espace disque, doublons).
+
+**Page Statistiques** (onglet Suivi) : envoyé et reçu par mois, ajouts par mois et par type, rentabilité de chaque catégorie, top 20 des torrents.
+
+**Récaps de la semaine et du mois** (`RECAP_HEBDO`, `RECAP_MENSUEL`) : le lundi et le 1er, à l'heure du bilan, avec le salon Discord « Récaps ».
+
+**Interface** : nouveau menu (Tableau de bord, Ajouts, Suivi, Alertes, Journal, Configuration) ; la Sécurité s'ouvre depuis ton nom d'utilisateur ou la configuration. Un ajout manuel n'a jamais lieu en même temps qu'un passage.
+
+- 216 tests (21 de plus).
+
 ## v2.6.0 — 2026-11-13
 
 **Récap quotidien du profil c411** (`RECAP_PROFIL`, à l'heure du bilan) :
